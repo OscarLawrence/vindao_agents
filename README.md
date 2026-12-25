@@ -377,14 +377,7 @@ uv run pre-commit run --all-files
 
 ## License
 
-This project is licensed under a Custom License with commercial profit-sharing requirements. See [LICENSE](LICENSE) for details.
-
-**Summary:**
-- ✅ Free for non-commercial use
-- ✅ Modify and distribute freely
-- ⚠️ Commercial use requires 1% profit-sharing agreement
-
-For commercial licensing inquiries, contact: vindao@outlook.com
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
 ## Contributing
 
