@@ -1,7 +1,9 @@
 """Default parser implementation using @-syntax for tool calls."""
 
 # stdlib
+import io
 import re
+import tokenize
 
 # local
 from .ToolParser import ToolParser
@@ -17,6 +19,9 @@ class AtSyntaxParser(ToolParser):
     def parse(self, content: str, tool_names: list[str]) -> tuple[str, str] | None:
         """Parse a tool call using @-syntax from the given content.
 
+        A call only counts when the @ is the first thing on its line, so that
+        calls mentioned in running text are not executed.
+
         Args:
             content: The text content to parse for tool calls
             tool_names: List of available tool names to match against
@@ -27,17 +32,41 @@ class AtSyntaxParser(ToolParser):
 
         Examples:
             >>> parser = AtSyntaxParser()
-            >>> parser.parse("Let me @read_file('test.txt')", ["read_file"])
+            >>> parser.parse("Let me look.\\n@read_file('test.txt')", ["read_file"])
             ('read_file', "read_file('test.txt')")
         """
-        # Pattern to match @{tool_name}(...) where tool_name is in tool_names
-        pattern = r"@(" + "|".join(re.escape(name) for name in tool_names) + r")\s*\(([^()]*(?:\([^()]*\)[^()]*)*)\)"
-        match = re.search(pattern, content)
+        names = "|".join(re.escape(name) for name in tool_names)
+        # Only the first candidate counts: anything after an unfinished call may be part of its arguments.
+        match = re.search(rf"^[ \t]*@({names})[ \t]*\(", content, re.MULTILINE) if names else None
+        if not match:
+            return None
 
-        if match:
-            tool_name = match.group(1)
-            tool_call = match.group(0)[1:]  # Remove the '@' symbol
-            return tool_name, tool_call
+        source = content[match.start(1) :]
+        end = self._find_call_end(source)
+        if end is None:
+            return None
+        return match.group(1), source[:end]
+
+    def _find_call_end(self, source: str) -> int | None:
+        """Return the offset just past the parenthesis closing the call, or None if it is not closed yet."""
+        line_offsets = [0]
+        for line in io.StringIO(source):
+            line_offsets.append(line_offsets[-1] + len(line))
+
+        depth = 0
+        try:
+            for token in tokenize.generate_tokens(io.StringIO(source).readline):
+                if token.type != tokenize.OP:
+                    continue
+                if token.string in ("(", "[", "{"):
+                    depth += 1
+                elif token.string in (")", "]", "}"):
+                    depth -= 1
+                    if depth == 0:
+                        row, column = token.end
+                        return line_offsets[row - 1] + column
+        except (tokenize.TokenError, SyntaxError):
+            return None
         return None
 
     def get_instructions(self) -> str:
@@ -46,7 +75,10 @@ class AtSyntaxParser(ToolParser):
         Returns:
             Instructions explaining the @-syntax format for tool calls.
         """
-        return """You can call the functions anywhere within your response like a normal python function, but need to prepend your call with a @ symbol.
+        return """You can call the functions like normal python functions, but need to prepend your call with a @ symbol.
+A call is only executed when it starts on its own line, outside of running text.
+Arguments must be literal values (strings, numbers, lists, ...), not variables or expressions.
+Use triple-quoted strings for multi-line arguments.
 Functions will be executed immediately and you will be reinvoked with the functions response available
 You will be reinvoked until no function call is detected within your response
 You can disable tool calling by starting your response with: @DISABLE_TOOL_CALL@

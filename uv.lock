@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 
 [[package]]
@@ -2116,7 +2116,7 @@ wheels = [
 
 [[package]]
 name = "vindao-agents"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi", extra = ["standard"] },
@@ -2125,6 +2125,7 @@ dependencies = [
     { name = "markdown" },
     { name = "prompt-toolkit" },
     { name = "pydantic" },
+    { name = "python-dotenv" },
     { name = "python-frontmatter" },
     { name = "rich" },
     { name = "textual" },
@@ -2149,6 +2150,7 @@ requires-dist = [
     { name = "markdown", specifier = ">=3.9" },
     { name = "prompt-toolkit", specifier = ">=3.0.52" },
     { name = "pydantic", specifier = ">=2.12.3" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
     { name = "python-frontmatter", specifier = ">=1.1.0" },
     { name = "rich", specifier = ">=14.2.0" },
     { name = "textual", specifier = ">=6.4.0" },

@@ -14,7 +14,7 @@ class JsonAgentStore(AgentStore):
     def save(self, agent: "Agent", path: str | Path | None = None) -> None:
         """Save the state of the agent as a JSON file."""
         if path is None:
-            path = Path(agent.config.user_data_dir) / f"{agent.state.session_id}.json"
+            path = Path(agent.config.user_data_dir) / "sessions" / f"{agent.state.session_id}.json"
         else:
             path = Path(path)
 

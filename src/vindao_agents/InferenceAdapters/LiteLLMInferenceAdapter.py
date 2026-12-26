@@ -10,7 +10,7 @@ from vindao_agents.formatters import format_exception
 
 # local
 from vindao_agents.InferenceAdapters.InferenceAdapter import InferenceAdapter
-from vindao_agents.models.messages import MessageType
+from vindao_agents.models.messages import MessageType, ToolMessage
 from vindao_agents.utils import get_default_logger
 
 
@@ -48,10 +48,12 @@ class LiteLLMInferenceAdapter(InferenceAdapter):
         for message in messages:
             if message.role != "system":
                 msg = message.model_dump(include={"role", "content", "name"})
-                if message.role == "tool":
+                if isinstance(message, ToolMessage):
                     # For tool messages, set role to "user" and include tool name
                     # This is to stay provider and model agnostic
                     msg["role"] = "user"
+                    # Label the result, otherwise models mistake it for something the user typed
+                    msg["content"] = f"Result of your call {message.tool_call.call}:\n{message.content}"
                 formatted_messages.append(msg)
             else:
                 formatted_messages.append(message.model_dump())

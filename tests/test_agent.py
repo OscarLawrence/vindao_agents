@@ -457,3 +457,19 @@ class TestAgentConfiguration:
         assert isinstance(agent.config.auto_save, bool)
         assert isinstance(agent.config.tools_with_source, bool)
         assert isinstance(agent.config.system_prompt_data, dict)
+
+
+class TestAgentSessions:
+    """Tests for saving and resuming sessions."""
+
+    def test_agents_get_distinct_sessions(self, tmp_path):
+        assert Agent(user_data_dir=tmp_path).state.session_id != Agent(user_data_dir=tmp_path).state.session_id
+
+    def test_saved_session_can_be_resumed(self, tmp_path):
+        adapter = MockInferenceAdapter("ollama", "model")
+        agent = Agent(user_data_dir=tmp_path, inference_adapter=adapter)
+        list(agent.instruct("Hi"))
+
+        resumed = Agent.from_session_id(agent.state.session_id, user_data_dir=tmp_path)
+
+        assert [m.content for m in resumed.state.messages] == [m.content for m in agent.state.messages]

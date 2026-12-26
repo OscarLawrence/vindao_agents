@@ -55,3 +55,11 @@ class TestLiteLLMInferenceAdapter:
         results = list(self.adapter.complete_chat(messages, max_retries=5))
         assert results == [("Final content", "content")]
         assert call_count["count"] == 3  # Ensure it retried twice before succeeding
+
+    def test_tool_result_is_labelled_with_its_call(self):
+        call = ToolCall(name="bash", call="bash('ls')", result="a.txt")
+        message = ToolMessage(content="a.txt", name="bash", tool_call=call)
+
+        formatted = LiteLLMInferenceAdapter("ollama_chat", "model")._formatMessages([message])
+
+        assert formatted == [{"role": "user", "name": "bash", "content": "Result of your call bash('ls'):\na.txt"}]

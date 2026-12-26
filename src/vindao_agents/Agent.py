@@ -53,9 +53,9 @@ class Agent:
         user_data_dir: str | Path = getenv("USER_DATA_DIR", Path.cwd() / ".vindao_agents"),
         system_prompt_data: dict | None = None,
         tools_with_source: bool = True,
-        session_id: str = uuid().hex,
-        created_at: float = datetime.now(UTC).timestamp(),
-        updated_at: float = datetime.now(UTC).timestamp(),
+        session_id: str | None = None,
+        created_at: float | None = None,
+        updated_at: float | None = None,
         messages: list[MessageType] | None = None,
         inference_adapter: InferenceAdapter | type[InferenceAdapter] | str = LiteLLMInferenceAdapter,
         store: AgentStore | type[AgentStore] | str = JsonAgentStore,
@@ -94,7 +94,13 @@ class Agent:
                 model=self.config.model, tools=self.tools, parser=self.parser, config=self.config
             )
             messages = [system_message]
-        self.state = AgentState(session_id=session_id, created_at=created_at, updated_at=updated_at, messages=messages)
+        now = datetime.now(UTC).timestamp()
+        self.state = AgentState(
+            session_id=session_id or uuid().hex,
+            created_at=created_at or now,
+            updated_at=updated_at or now,
+            messages=messages,
+        )
         if isinstance(inference_adapter, str):
             adapter_cls: type[InferenceAdapter] = adapters.get(inference_adapter, LiteLLMInferenceAdapter)
             self.inference_adapter = adapter_cls(provider=self.config.provider, model=self.config.model)
@@ -202,7 +208,7 @@ class Agent:
     @classmethod
     def from_json_file(cls, path: str | Path) -> "Agent":
         """Create an Agent instance from a JSON file."""
-        data = Path(path).read_text()
+        data = Path(path).read_text(encoding="utf-8")
         return cls.from_json_string(data)
 
     @classmethod
@@ -211,6 +217,9 @@ class Agent:
         base_path_str = user_data_dir or getenv("USER_DATA_DIR") or str(Path.cwd() / ".vindao_agents")
         base_path = Path(base_path_str)
         session_path = base_path / "sessions" / f"{session_id}.json"
+        legacy_path = base_path / f"{session_id}.json"  # where 0.1.0 saved sessions
+        if not session_path.exists() and legacy_path.exists():
+            session_path = legacy_path
         return cls.from_json_file(session_path)
 
     @classmethod

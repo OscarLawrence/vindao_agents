@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
+### Changed
+- **License is now MIT**, replacing the custom license of 0.1.0
+- Tool calls only run when `@tool(...)` starts on its own line
+- Tool arguments must be literal values
+- Sessions are saved in `<user_data_dir>/sessions/` (0.1.0 sessions can still be resumed)
+- Tool results are labelled as such when sent to the model
+
+### Fixed
+- Resuming a session failed because it was saved and loaded from different directories
+- Agents created in one process shared a session ID and timestamps
+- Tool calls with nested parentheses or parentheses in strings were ignored or cut off
+- Tool arguments were passed to `eval`, allowing arbitrary code through any tool
+- Missing `python-dotenv` dependency declaration
+- Broken repository links in the package metadata
+
 ## [0.1.0] - 2025-12-16
 
 ### Added
@@ -34,5 +51,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Rich console output with formatting
 - Environment variable configuration support
 
-[Unreleased]: https://github.com/vindao/vindao_agents/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/vindao/vindao_agents/releases/tag/v0.1.0
+[Unreleased]: https://github.com/OscarLawrence/vindao_agents/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/OscarLawrence/vindao_agents/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/OscarLawrence/vindao_agents/releases/tag/v0.1.0

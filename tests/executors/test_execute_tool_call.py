@@ -25,3 +25,18 @@ class TestExecuteToolCall:
         tool_call = "faulty_tool(0)"
         result = execute_tool_call(tool_call, tool)
         assert "division by zero" in result
+
+    def test_execute_tool_call_rejects_expressions(self, tmp_path):
+        def echo(value):
+            return value
+
+        marker = tmp_path / "marker"
+        result = execute_tool_call(f"echo(open({str(marker)!r}, 'w'))", Tool(echo))
+        assert "ValueError" in result
+        assert not marker.exists()
+
+    def test_execute_tool_call_rejects_other_function(self):
+        def echo(value):
+            return value
+
+        assert "Expected a call to echo" in execute_tool_call("print('x')", Tool(echo))

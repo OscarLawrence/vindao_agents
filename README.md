@@ -30,7 +30,7 @@ uv pip install vindao_agents
 For development installation:
 
 ```bash
-git clone https://github.com/vindao/vindao_agents.git
+git clone https://github.com/OscarLawrence/vindao_agents.git
 cd vindao_agents
 uv pip install -e ".[dev]"
 ```
@@ -101,6 +101,26 @@ from vindao_agents import Agent
 agent = Agent.from_markdown("MyAgent.md")
 agent.chat()
 ```
+
+## Local models
+
+Agents run on [Ollama](https://ollama.com) models, without native tool calling. Use the `ollama_chat` provider:
+
+```markdown
+---
+provider: ollama_chat
+model: qwen3.5:9b
+tools:
+- tools.file_ops
+- tools.bash
+tools_with_source: false
+---
+
+You are a concise assistant. Use the tools to do the task, then report the result.
+```
+
+The `bash` tool runs whatever the model asks for, without confirmation. Small models make mistakes, so use it
+somewhere you can afford to lose.
 
 ## Configuration
 
@@ -281,7 +301,7 @@ You are a data analysis assistant.
 ### Development Setup
 
 ```bash
-git clone https://github.com/vindao/vindao_agents.git
+git clone https://github.com/OscarLawrence/vindao_agents.git
 cd vindao_agents
 uv sync --all-groups
 ```
@@ -399,7 +419,7 @@ Contributions are welcome! Please feel free to submit issues and pull requests.
 
 ## Support
 
-- GitHub Issues: https://github.com/vindao/vindao_agents/issues
+- GitHub Issues: https://github.com/OscarLawrence/vindao_agents/issues
 - Email: vindao@outlook.com
 
 ## Changelog

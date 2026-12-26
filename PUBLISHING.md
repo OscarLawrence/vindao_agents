@@ -13,7 +13,7 @@ This document describes how to publish new versions of `vindao_agents` to PyPI.
    - Go to https://pypi.org/manage/account/publishing/
    - Add a new pending publisher:
      - PyPI Project Name: `vindao_agents`
-     - Owner: `vindao` (your GitHub username)
+     - Owner: `OscarLawrence` (your GitHub username)
      - Repository name: `vindao_agents`
      - Workflow name: `publish.yml`
      - Environment name: `pypi`
@@ -173,7 +173,7 @@ git commit -am "Fix version sync"
 - [ ] Check PyPI package: https://pypi.org/project/vindao_agents/
 - [ ] Test installation: `pip install vindao_agents`
 - [ ] Verify CLI works: `agent --version`
-- [ ] Check GitHub release: https://github.com/vindao/vindao_agents/releases
+- [ ] Check GitHub release: https://github.com/OscarLawrence/vindao_agents/releases
 
 ## First Release Special Steps
 
